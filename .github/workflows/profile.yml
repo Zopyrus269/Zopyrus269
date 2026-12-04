@@ -1,0 +1,126 @@
+name: Refresh profile visuals
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # every day at 00:00 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/profile.yml"
+      - ".github/scripts/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-visuals
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    name: Stats and Clyro cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Each card step fails instead of writing an error card, and continue-on-error
+      # keeps yesterday's good card when GitHub's API has a bad moment.
+      - name: Stats card (dark)
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        continue-on-error: true
+        with:
+          card: stats
+          options: >-
+            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars",
+            "custom_title":"Shreyas’s GitHub stats","bg_color":"0d1117","title_color":"a78bfa","icon_color":"8b5cf6",
+            "text_color":"c9d1d9","ring_color":"8b5cf6","border_color":"30363d","border_radius":10}
+          path: profile/stats-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Stats card (light)
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        continue-on-error: true
+        with:
+          card: stats
+          options: >-
+            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars",
+            "custom_title":"Shreyas’s GitHub stats","bg_color":"ffffff","title_color":"6d28d9","icon_color":"8b5cf6",
+            "text_color":"1f2328","ring_color":"7c3aed","border_color":"d0d7de","border_radius":10}
+          path: profile/stats-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Clyro card (dark)
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        continue-on-error: true
+        with:
+          card: pin
+          options: >-
+            {"username":"ClyroVaultSync","repo":"clyro","show_owner":true,"description_lines_count":2,
+            "bg_color":"0d1117","title_color":"a78bfa","icon_color":"8b5cf6","text_color":"c9d1d9",
+            "border_color":"30363d","border_radius":10}
+          path: profile/clyro-dark.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Clyro card (light)
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        continue-on-error: true
+        with:
+          card: pin
+          options: >-
+            {"username":"ClyroVaultSync","repo":"clyro","show_owner":true,"description_lines_count":2,
+            "bg_color":"ffffff","title_color":"6d28d9","icon_color":"8b5cf6","text_color":"1f2328",
+            "border_color":"d0d7de","border_radius":10}
+          path: profile/clyro-light.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Commit refreshed cards
+        run: |
+          [ -d profile ] || { echo "No cards were generated."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all -- profile
+          if git diff --cached --quiet; then
+            echo "Cards unchanged."
+            exit 0
+          fi
+          git commit -m "chore: refresh profile cards"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  galaga:
+    name: Galaga contribution graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install the arcade renderer (pinned version)
+        run: npm install --no-save --no-audit --no-fund pacman-contribution-graph@5.5.2
+
+      - name: Render Galaga in Midnight Violet
+        run: node .github/scripts/galaga.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+
+      - name: Publish to the output branch
+        uses: crazy-max/ghaction-github-pages@1d6ee9b181a81033a16bd707a1401afa978daab4 # v5.0.0
+        with:
+          target_branch: output
+          build_dir: dist
+          jekyll: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
