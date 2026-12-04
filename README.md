@@ -12,7 +12,6 @@
 <p align="center">
   <a href="https://clyrovault.pages.dev"><img src="https://img.shields.io/badge/Clyro-clyrovault.pages.dev-8b5cf6?style=for-the-badge&labelColor=0d1117&logo=googlechrome&logoColor=a78bfa" alt="Clyro website" /></a>
   <a href="https://github.com/ClyroVaultSync/clyro/releases/latest"><img src="https://img.shields.io/github/v/release/ClyroVaultSync/clyro?style=for-the-badge&label=latest%20release&labelColor=0d1117&color=8b5cf6&logo=github&logoColor=a78bfa" alt="Latest Clyro release" /></a>
-  <img src="https://komarev.com/ghpvc/?username=Zopyrus269&label=profile%20views&color=8b5cf6&style=for-the-badge" alt="Profile views" />
 </p>
 
 <h3 align="center">🔮 About me</h3>
@@ -66,12 +65,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/stats-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./profile/stats-light.svg" />
-    <img src="./profile/stats-dark.svg" height="180" alt="Shreyas's GitHub stats" />
+    <img src="./profile/stats-dark.svg" height="165" alt="Shreyas's GitHub stats" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=Zopyrus269&card_height=195&border_radius=10&background=0D1117&border=30363D&stroke=30363D&ring=8B5CF6&fire=A78BFA&currStreakNum=FFFFFF&sideNums=C4B5FD&currStreakLabel=A78BFA&sideLabels=8B949E&dates=6E7681" />
-    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=Zopyrus269&card_height=195&border_radius=10&background=FFFFFF&border=D0D7DE&stroke=D0D7DE&ring=7C3AED&fire=8B5CF6&currStreakNum=1F2328&sideNums=6D28D9&currStreakLabel=7C3AED&sideLabels=57606A&dates=8C959F" />
-    <img src="https://streak-stats.demolab.com?user=Zopyrus269&card_height=195&border_radius=10&background=0D1117&border=30363D&stroke=30363D&ring=8B5CF6&fire=A78BFA&currStreakNum=FFFFFF&sideNums=C4B5FD&currStreakLabel=A78BFA&sideLabels=8B949E&dates=6E7681" height="180" alt="Shreyas's contribution streak" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=Zopyrus269&card_height=170&border_radius=10&background=0D1117&border=30363D&stroke=30363D&ring=8B5CF6&fire=A78BFA&currStreakNum=FFFFFF&sideNums=C4B5FD&currStreakLabel=A78BFA&sideLabels=8B949E&dates=6E7681" />
+    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com?user=Zopyrus269&card_height=170&border_radius=10&background=FFFFFF&border=D0D7DE&stroke=D0D7DE&ring=7C3AED&fire=8B5CF6&currStreakNum=1F2328&sideNums=6D28D9&currStreakLabel=7C3AED&sideLabels=57606A&dates=8C959F" />
+    <img src="https://streak-stats.demolab.com?user=Zopyrus269&card_height=170&border_radius=10&background=0D1117&border=30363D&stroke=30363D&ring=8B5CF6&fire=A78BFA&currStreakNum=FFFFFF&sideNums=C4B5FD&currStreakLabel=A78BFA&sideLabels=8B949E&dates=6E7681" height="165" alt="Shreyas's contribution streak" />
   </picture>
 </p>
 
@@ -79,6 +78,10 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Zopyrus269/Zopyrus269/output/galaga.svg" width="100%" alt="A Galaga ship shooting down Shreyas's GitHub contribution graph" />
+</p>
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=Zopyrus269&label=profile%20views&color=8b5cf6&style=flat" alt="Profile views" />
 </p>
 
 <!-- Footer -->

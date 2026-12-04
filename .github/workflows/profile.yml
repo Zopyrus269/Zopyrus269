@@ -28,15 +28,17 @@ jobs:
 
       # Each card step fails instead of writing an error card, and continue-on-error
       # keeps yesterday's good card when GitHub's API has a bad moment.
+      # line_height 31 makes the 3-row stats card 169px tall, level with the
+      # 170px streak card it sits beside in the README.
       - name: Stats card (dark)
         uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
         continue-on-error: true
         with:
           card: stats
           options: >-
-            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars",
-            "custom_title":"Shreyas’s GitHub stats","bg_color":"0d1117","title_color":"a78bfa","icon_color":"8b5cf6",
-            "text_color":"c9d1d9","ring_color":"8b5cf6","border_color":"30363d","border_radius":10}
+            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars,issues",
+            "hide_rank":true,"line_height":31,"custom_title":"Shreyas’s GitHub stats","bg_color":"0d1117",
+            "title_color":"a78bfa","icon_color":"8b5cf6","text_color":"c9d1d9","border_color":"30363d","border_radius":10}
           path: profile/stats-dark.svg
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
@@ -47,9 +49,9 @@ jobs:
         with:
           card: stats
           options: >-
-            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars",
-            "custom_title":"Shreyas’s GitHub stats","bg_color":"ffffff","title_color":"6d28d9","icon_color":"8b5cf6",
-            "text_color":"1f2328","ring_color":"7c3aed","border_color":"d0d7de","border_radius":10}
+            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars,issues",
+            "hide_rank":true,"line_height":31,"custom_title":"Shreyas’s GitHub stats","bg_color":"ffffff",
+            "title_color":"6d28d9","icon_color":"8b5cf6","text_color":"1f2328","border_color":"d0d7de","border_radius":10}
           path: profile/stats-light.svg
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
