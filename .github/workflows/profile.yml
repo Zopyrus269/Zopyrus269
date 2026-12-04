@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/profile.yml"
       - ".github/scripts/**"
+      - ".github/assets/**"
 
 permissions:
   contents: write
@@ -19,42 +20,26 @@ concurrency:
 
 jobs:
   cards:
-    name: Stats and Clyro cards
+    name: Profile card and Clyro cards
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Each card step fails instead of writing an error card, and continue-on-error
-      # keeps yesterday's good card when GitHub's API has a bad moment.
-      # line_height 31 makes the 3-row stats card 169px tall, level with the
-      # 170px streak card it sits beside in the README.
-      - name: Stats card (dark)
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
-        continue-on-error: true
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          card: stats
-          options: >-
-            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars,issues",
-            "hide_rank":true,"line_height":31,"custom_title":"Shreyas’s GitHub stats","bg_color":"0d1117",
-            "title_color":"a78bfa","icon_color":"8b5cf6","text_color":"c9d1d9","border_color":"30363d","border_radius":10}
-          path: profile/stats-dark.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fail_on_error: true
+          node-version: 24
 
-      - name: Stats card (light)
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+      # Each step below fails instead of writing a broken image, and continue-on-error
+      # keeps yesterday's good one when GitHub's API has a bad moment.
+      - name: Profile card
+        run: node .github/scripts/card.mjs
         continue-on-error: true
-        with:
-          card: stats
-          options: >-
-            {"username":"${{ github.repository_owner }}","show_icons":true,"include_all_commits":true,"hide":"stars,issues",
-            "hide_rank":true,"line_height":31,"custom_title":"Shreyas’s GitHub stats","bg_color":"ffffff",
-            "title_color":"6d28d9","icon_color":"8b5cf6","text_color":"1f2328","border_color":"d0d7de","border_radius":10}
-          path: profile/stats-light.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
-          fail_on_error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
 
       - name: Clyro card (dark)
         uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
@@ -63,8 +48,8 @@ jobs:
           card: pin
           options: >-
             {"username":"ClyroVaultSync","repo":"clyro","show_owner":true,"description_lines_count":2,
-            "bg_color":"0d1117","title_color":"a78bfa","icon_color":"8b5cf6","text_color":"c9d1d9",
-            "border_color":"30363d","border_radius":10}
+            "bg_color":"060606","title_color":"c5ff4a","icon_color":"c5ff4a","text_color":"c9d1d9",
+            "border_color":"252525","border_radius":0}
           path: profile/clyro-dark.svg
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
@@ -76,8 +61,8 @@ jobs:
           card: pin
           options: >-
             {"username":"ClyroVaultSync","repo":"clyro","show_owner":true,"description_lines_count":2,
-            "bg_color":"ffffff","title_color":"6d28d9","icon_color":"8b5cf6","text_color":"1f2328",
-            "border_color":"d0d7de","border_radius":10}
+            "bg_color":"ffffff","title_color":"3f6212","icon_color":"4d7c0f","text_color":"1f2328",
+            "border_color":"d0d7de","border_radius":0}
           path: profile/clyro-light.svg
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
@@ -112,7 +97,7 @@ jobs:
       - name: Install the arcade renderer (pinned version)
         run: npm install --no-save --no-audit --no-fund pacman-contribution-graph@5.5.2
 
-      - name: Render Galaga in Midnight Violet
+      - name: Render Galaga in lime
         run: node .github/scripts/galaga.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
