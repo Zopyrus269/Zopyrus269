@@ -13,7 +13,7 @@
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
-            fill: #a78bfa;
+            fill: #c5ff4a;
             animation: fadeInAnimation 0.8s ease-in-out forwards;
           }
           @supports(-moz-appearance: auto) {
@@ -38,7 +38,7 @@
     .not_bold { font-weight: 400 }
     .bold { font-weight: 700 }
     .icon {
-      fill: #8b5cf6;
+      fill: #c5ff4a;
       display: block;
     }
   
@@ -78,11 +78,11 @@
           class="card-bg"
           x="0.5"
           y="0.5"
-          rx="10"
+          rx="0"
           height="99%"
-          stroke="#30363d"
+          stroke="#252525"
           width="399"
-          fill="#0d1117"
+          fill="#060606"
           stroke-opacity="1"
         />
 
