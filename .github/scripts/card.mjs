@@ -50,6 +50,26 @@ const INFO_WIDTH = WIDTH - INFO_X;
 const HEIGHT = HEADER_HEIGHT + GAP + BODY_HEIGHT;
 const LINE_CHARS = 54; // every info line is exactly this many characters
 
+// The handle under the name types itself out, holds, erases and types again, with a
+// block cursor riding the edge of the typed text: solid while typing or erasing,
+// blinking while idle. textLength fixes every character's width, so each step lands on
+// a character boundary whatever monospace font the viewer has.
+// Unlike the card's fade-ins it keeps running under prefers-reduced-motion: it is one
+// small line, and Windows reports "reduce" whenever its Animation effects switch is
+// off, so honouring it would hide the effect from anyone with that switch off.
+const HANDLE = {
+	x: 24,
+	baseline: 72,
+	fontSize: 14,
+	charWidth: 8.4,
+	startMs: 400,
+	typeMs: 110, // per character
+	holdMs: 6000,
+	eraseMs: 55, // per character
+	pauseMs: 700,
+	blinkMs: 530
+};
+
 // ---------------------------------------------------------------- GitHub API
 
 const HEADERS = {
@@ -237,6 +257,52 @@ function portraitRows(rows) {
 	return { text, width: PORTRAIT_COLUMNS * cellWidth, height: Math.ceil(rows.length * cellHeight) };
 }
 
+// The typing is a background-coloured "eraser" over the text that steps right one
+// character at a time, with the cursor stepping alongside it. Their resting position
+// (the transform attribute) is fully typed, so viewers without animation see the
+// whole handle.
+function typedHandle(text) {
+	const px = (n) => Number(n.toFixed(2)); // keep float noise out of the SVG
+	const chars = [...text].length;
+	const width = px(chars * HANDLE.charWidth);
+	const typed = chars * HANDLE.typeMs;
+	const held = typed + HANDLE.holdMs;
+	const erased = held + chars * HANDLE.eraseMs;
+	const cycle = erased + HANDLE.pauseMs;
+	const at = (ms) => `${((ms / cycle) * 100).toFixed(3)}%`;
+	const shift = (x) => `transform: translateX(${x}px);`;
+	const stepwise = `animation-timing-function: steps(${chars}, end);`;
+
+	const blink = ['0% { opacity: 1; }'];
+	const blinkWhileIdle = (from, to) => {
+		for (let t = from, on = true; t < to; t += HANDLE.blinkMs, on = !on) {
+			blink.push(`${at(t)} { opacity: ${on ? 1 : 0}; }`);
+		}
+	};
+	blinkWhileIdle(typed, held);
+	blink.push(`${at(held)} { opacity: 1; }`);
+	blinkWhileIdle(erased, cycle);
+	blink.push('100% { opacity: 1; }');
+
+	const timing = `${cycle}ms ${HANDLE.startMs}ms infinite both`;
+	const css = `@keyframes handle-type {
+      0% { ${shift(0)} ${stepwise} }
+      ${at(typed)} { ${shift(width)} }
+      ${at(held)} { ${shift(width)} ${stepwise} }
+      ${at(erased)} { ${shift(0)} }
+      100% { ${shift(0)} }
+    }
+    @keyframes handle-blink { ${blink.join(' ')} }
+    .handle-eraser { animation: handle-type ${timing}; }
+    .handle-cursor { animation: handle-type ${timing}, handle-blink ${cycle}ms steps(1, end) ${HANDLE.startMs}ms infinite both; }`;
+
+	const { x, baseline: y } = HANDLE;
+	const svg = `<text x="${x}" y="${y}" font-family="${MONO}" font-size="${HANDLE.fontSize}" fill="${COLOR.accent}" textLength="${width}" lengthAdjust="spacingAndGlyphs">${escape(text)}</text>
+    <rect class="handle-eraser" x="${x}" y="${y - 15}" width="${px(width + 4)}" height="21" fill="${COLOR.canvas}" transform="translate(${width} 0)"/>
+    <rect class="handle-cursor" x="${x}" y="${y - 12.5}" width="${px(HANDLE.charWidth - 0.8)}" height="16" fill="${COLOR.accent}" transform="translate(${width} 0)"/>`;
+	return { css, svg };
+}
+
 function panel(x, y, width, height, body) {
 	return `<g transform="translate(${x}, ${y})">
     <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="${COLOR.canvas}" stroke="${COLOR.border}"/>
@@ -285,6 +351,8 @@ const portrait = portraitRows(
 		.map((row) => row.replace(/\s+$/, ''))
 );
 
+const handle = typedHandle(`@${login}`);
+
 const summary =
 	`Building ${building}. ${count(stats.contributions)} contributions since ${joined}, ` +
 	`best streak ${plural(stats.streak, 'day')}, ${count(stats.commits)} public commits, ` +
@@ -297,11 +365,10 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
     .plus { font: 10px ${MONO}; fill: ${COLOR.accent}; }
     .row { animation: reveal 0.3s ease-out both; }
     .line { animation: reveal 0.4s ease-out both; }
-    .cursor { animation: blink 1.1s steps(1) infinite; }
     @keyframes reveal { from { opacity: 0; } }
-    @keyframes blink { 50% { fill-opacity: 0; } }
+    ${handle.css}
     @media (prefers-reduced-motion: reduce) {
-      .row, .line, .cursor { animation: none; }
+      .row, .line { animation: none; }
     }
   </style>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${COLOR.canvas}"/>
@@ -310,7 +377,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
     <text class="plus" x="6" y="14">+</text>
     <text class="plus" x="${WIDTH - 12}" y="14">+</text>
     <text x="24" y="44" font-family="${MONO}" font-size="28" font-weight="300" fill="${COLOR.name}">${escape(PROFILE.name)}</text>
-    <text x="24" y="72" font-family="${MONO}" font-size="14" fill="${COLOR.accent}">@${escape(login)}<tspan class="cursor">▌</tspan></text>
+    ${handle.svg}
     <text x="${WIDTH - 24}" y="44" text-anchor="end" font-family="${SANS}" font-size="12" fill="${COLOR.muted}">${escape(PROFILE.tag)}</text>
   </g>
   ${panel(
